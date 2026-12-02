@@ -839,7 +839,8 @@ class LPL:
         except:
             ExpName=GLOBAL.CurrExp.get()
         #check for folders for saving scope data; if they don't exist, it makes them
-        fpQ='/reg/neh/operator/mecopr/experiments/'+ExpName+'/lecroy/'
+#       fpQ='/reg/neh/operator/mecopr/experiments/'+ExpName+'/lecroy/'
+        fpQ='/sdf/home/m/mecopr/experiments/'+ExpName+'/lecroy/'
         if not os.path.exists(fpQ[-7]):
             print('File path '+fpQ[-7]+' does not exist! Trying to create it...')
             try:
@@ -1975,8 +1976,47 @@ class ep:
         if blockdisplay:
             plt.close(df1)
         return
+
+    def lxysav(listxq, listyq, FileNameQ, abs_path=False, xlb='none', ylb='none', xlim='none', ylim='none'):
+    # Capture and neutralize interactive mode for this operation
+        was_interactive = plt.isinteractive()
+        plt.ioff()
+
+        df1, ax = plt.subplots()
+        try:
+            ax.plot(listxq, listyq)
+
+            if abs_path:
+                figfilename = FileNameQ
+            else:
+                figfilename = str(GLOBAL.PSFILEPATH + FileNameQ + '.png')
+
+            if xlb != 'none':
+                ax.set_xlabel(xlb)
+            if ylb != 'none':
+                ax.set_ylabel(ylb)
+            if xlim != 'none':
+                try:
+                    ax.set_xlim(xlim)
+                except Exception:
+                    pass
+            if ylim != 'none':
+                try:
+                    ax.set_ylim(ylim)
+                except Exception:
+                    pass
+
+            df1.canvas.draw()        # <-- FORCE full render before saving
+            df1.savefig(figfilename)
+        finally:
+            plt.close(df1)
+
+        if was_interactive:      # Restore whatever state we found
+            plt.ion()
+
+        return
         
-    def lxysav(listxq,listyq,FileNameQ,abs_path=False,xlb='none',ylb='none',xlim='none',ylim='none'):
+    def lxysavi_orig(listxq,listyq,FileNameQ,abs_path=False,xlb='none',ylb='none',xlim='none',ylim='none'):
         """
         Shorthand function for saving a plot of a single list of x-values and y-values
         Be sure to include the list of (equal-length) x-values and y-values separately
@@ -1989,27 +2029,54 @@ class ep:
         Optional: Set the labels for the x-axis and y-axis with xlb and ylb, respectively
         Optional: Set the limits for the x-axis and y-axis with xlim and ylim, respectively
         """
-        df1=plt.figure()
-        plt.plot(listxq,listyq);
+#        df1=plt.figure()
+#        plt.plot(listxq,listyq);
+#        if abs_path:
+#            figfilename=FileNameQ;
+#        else:
+#            figfilename=str(GLOBAL.PSFILEPATH+FileNameQ+'.png')
+#        if xlb != 'none':
+#            plt.xlabel(xlb)
+#        if ylb != 'none':
+#            plt.ylabel(ylb)
+#        if xlim != 'none':
+#            try:
+#                plt.xlim(xlim)
+#            except:
+#                pass
+#        if ylim != 'none':
+#            try:
+#                plt.ylim(ylim)
+#            except:
+#                pass
+#        df1.savefig(figfilename)        
+#        plt.close(df1)
+#        return
+
+        df1, ax = plt.subplots()
+        ax.plot(listxq, listyq)
+
         if abs_path:
-            figfilename=FileNameQ;
+            figfilename = FileNameQ
         else:
-            figfilename=str(GLOBAL.PSFILEPATH+FileNameQ+'.png')
+            figfilename = str(GLOBAL.PSFILEPATH + FileNameQ + '.png')
+
         if xlb != 'none':
-            plt.xlabel(xlb)
+            ax.set_xlabel(xlb)
         if ylb != 'none':
-            plt.ylabel(ylb)
+            ax.set_ylabel(ylb)
         if xlim != 'none':
             try:
-                plt.xlim(xlim)
-            except:
+                ax.set_xlim(xlim)
+            except Exception:
                 pass
         if ylim != 'none':
             try:
-                plt.ylim(ylim)
-            except:
+                ax.set_ylim(ylim)
+            except Exception:
                 pass
-        df1.savefig(figfilename)        
+
+        df1.savefig(figfilename)
         plt.close(df1)
         return
         
@@ -2254,7 +2321,7 @@ class efc:
         Shorthand sanity check for the current version of the code
         When making code edits, the author typically administratively writes the date and maybe a unqiue and helpful message
         """
-        print('Last stamped: 20260618')
+        print('Last stamped: 20261201 p')
         
     def reloadpkg():
         """
@@ -6991,12 +7058,12 @@ class GLOBAL:
     pwttfmap=[25,500]
     PSFILEPATH='/reg/neh/operator/mecopr/mecpython/pulseshaping/'
     MECLASFILEPATH='/reg/g/pcds/pyps/apps/hutch-python/mec/mec/macros/'
-    
+
     HIGHLAND_IP = 'highland-mec-01'
     LECROY_A_IP = 'scope-ics-meclas-lecroy-a'#laser 4GHz LeCroy for  LPL 10Hz + 1" 1w + SHG_opt + floater channel (sometimes SPL regen) #permanent: '172.21.43.37'#'scope-ics-meclas-lecroy-a'
-    LECROY_B_IP = 'scope-ics-meclas-lecroy-a'####TEMP SUBSTITUTE### #permanent: '172.21.43.31'#'scope-ics-meclas-lecroy-b'#
+    LECROY_B_IP = 'scope-ics-meclas-lecroy-b'####TEMP SUBSTITUTE### #permanent: '172.21.43.31'#'scope-ics-meclas-lecroy-b'#
     LECROY_1_IP = 'scope-ics-meclas-lecroy01'#instrument scientist 13GHz LeCroy by chamber #'172.21.43.25' #(used to be scope-ics-mectc1-1????)
-    LECROY_2_IP = '172.21.43.31' #laser 4GHz LeCroy for 2" 2w ABEFGHIJ waveforms #scope discovered broken on 20260617, change to new scope 'scope-ics-meclas-lecroy01'#'172.21.43.25'#'scope-ics-meclas-lecroy01'#NOTE THE NAMING DISCREPANCY!!
+    LECROY_2_IP = 'scope-ics-meclas-lecroy02' #laser 4GHz LeCroy for 2" 2w ABEFGHIJ waveforms #scope discovered broken on 20260617, change to new scope 'scope-ics-meclas-lecroy01'#'172.21.43.25'#'scope-ics-meclas-lecroy01'#NOTE THE NAMING DISCREPANCY!!
     LECROY_L_IP = 'scope-ics-meclas-lecroy02'#'172.21.43.36'#'scope-ics-meclas-lecroy02'(was a temporary scope used previously)
 
     PDMAX_TEST = 28000
